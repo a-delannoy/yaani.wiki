@@ -28,3 +28,28 @@ Using Yaani, you would configure the generated inventory to only include the des
 Tomorrow, your data source changes. Well, you update Yaani's configuration, the playbook stays the same.
 
 That's the global philosophy of this tool.
+
+# Installation
+
+In order to install Yaani, you can clone the repository:
+```
+git clone https://github.com/a-delannoy/yaani.git
+```
+
+and install its dependencies:
+```
+make install
+```
+
+In case make is not installed, simply run:
+```pip3 install -r requirements.txt```
+
+Please consider that in order to be installed, pyjq has to be built on the machine. Therefore it needs execution rights on the partition it is built on.
+Pyjq also has some system packages dependencies :
+```
+[...]
+You will need flex, bison (3.0 or newer), libtool, make, automake and autoconf to build jq. Install them by Homebrew, APT or other way.
+[...]
+```
+
+
