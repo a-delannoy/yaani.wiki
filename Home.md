@@ -21,7 +21,7 @@ The second yaani's mission is the following. Ansible playbooks are great to auto
 
 What this mean is that if two different playbooks needs very different information to be executed, you can configure Yaani to provide each one exactly what it needs.
 
-Let take an twisted example. Let's say, you have to execute a task on several hosts of your infrastructure. But those hosts as selected on a very specific condition. I don't know, only VendorX hosts with a specific netmask on their management IP. This is quite weird I know, but not everything is always as clean as we would like it to be.
+Let take a twisted example. Let's say, you have to execute a task on several hosts of your infrastructure. But those hosts as selected on a very specific condition. I don't know, only VendorX hosts with a specific netmask on their management IP. This is quite weird I know, but not everything is always as clean as we would like it to be.
 Well, with a static inventory, if you don't already have a group with those hosts, which is most likely to be the case, good luck. You would probably have to insert complex conditions and even tasks to your playbook to filter out undesired hosts. The playbook would be tricky to develop, hard to read, and would be heavily depending on the way your data is organized at the moment you write it.
 
 Using Yaani, you would configure the generated inventory to only include the desired hosts based on a simple condition using JQ. The playbook could then assume that it has to execute on every hosts of the inventory since it is only including the desired hosts. A simple playbook then.
