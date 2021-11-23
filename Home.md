@@ -52,4 +52,90 @@ You will need flex, bison (3.0 or newer), libtool, make, automake and autoconf t
 [...]
 ```
 
+# Usage
 
+The script may be used multiple ways:
+ - Along with Ansible
+ - On a standalone basis
+ - By importing it in a custom script
+
+The first scenario is the most likely to occur. Yaani script is passed to Ansible in the cli command and its execution is delegated to Ansible.
+The second scenario is a direct call to Yaani in the cli.
+The last scenario consists in importing Yaani from another python script.
+
+Those 3 cases are explained in more details in the following sections.
+
+## Specifying configuration file path
+
+In the following sections, the methods for specifying the configuration file path are the same. You can either :
+ - Set the YAANI_CONFIG_FILE environment variable to point to your configuration file if it is not named netbox.yml and placed in the current directory.
+ - Specify the `-c` CLI option if you're using it on standalone.
+
+You'll have to make sure Yaani has execution rights if you're not importing it in a custom script.
+
+
+## Using Yaani along with Ansible
+
+At the time you run your playbook, use the -i option to pass yaani.py to Ansible.
+```
+ansible[-playbook] -i yaani.py ...
+```
+
+In this case, the inventory script execution is handled by Ansible.
+
+## Using Yaani on a standalone basis
+
+When using Yaani on a standalone basis, just execute it as you would execute any python script.
+It is required that you don't forget to use the --list option to triggers inventory generation. Yaani returns an empty inventory otherwise.
+If your configuration file is not netbox.yml in the current directory, you may use the YAANI_CONFIG_FILE environment variable or the -c (--config-file) option to specify its location.
+
+This is the standard command:
+```
+./yaani.py --list -c config.yml
+```
+
+The resulting inventory is directly dumped in JSON on the standard output. If you need to filter data from it, it is a good idea to use it along with JQ.
+
+```
+./yaani.py --list -c config.yml | jq 'whatever filter you want'
+```
+
+Please note that the --host option does nothing. As a '\_meta' key is always returned by the script in the inventory, Ansible does not need to call Yaani with the --host option to discover host variables.
+
+```
+usage: yaani.py [-h] [-c CONFIG_FILE] [--list] [--host HOST]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -c CONFIG_FILE, --config-file CONFIG_FILE
+                        Path for script's configuration file. If None is
+                        specified, default value is YAANI_CONFIG_FILE
+                        environment variable or netbox.yml in the current dir.
+  --list                Print the entire inventory with hostvars respecting
+                        the Ansible dynamic inventory syntax.
+  --host HOST           Return an empty inventory.
+
+```
+
+## Importing Yaani in a script
+
+It is possible to import Yaani's entry point and to call it from a custom script. For example, take a look at this script.
+
+```python
+from yaani import cli
+import sys
+
+cli(sys.argv)
+```
+
+Considering that yaani.py is placed in the same folder as this script, you can import the 'cli' method with the import statement above. The 'cli' method is the main entry point of Yaani, no other method should be used.
+
+Pass on the arguments you want in the same format sys.argv does. For example: 
+
+```python
+from yaani import cli
+import sys
+
+cli(["yaani.py", "--list", "-c", "netbox.yml"])
+```
+*__N. B.__: Please note that the first element will be stripped off the list.*
